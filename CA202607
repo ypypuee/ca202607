@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 美西家庭旅程表</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-50 text-gray-800 selection:bg-indigo-100 antialiased">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const guideData = {
+      weather: [
+        { area: "舊金山 (SF)", temp: "13°C - 20°C", desc: "夏季多霧、海風強，早晚偏冷。千萬別被「加州陽光」騙了，務必攜帶防風外套。" },
+        { area: "聖荷西 & 納帕 (SJ/Napa)", temp: "15°C - 30°C", desc: "典型的地中海氣候，白天陽光普照且炎熱，晚上微涼舒適。適合夏裝搭配薄外套。" },
+        { area: "優勝美地 & 太浩湖", temp: "10°C - 30°C", desc: "高海拔山區氣候。白天日照強烈非常熱，入夜後氣溫驟降。防曬與保暖外套皆不可少。" }
+      ],
+      tips: [
+        { title: "⚠️ 舊金山極度重要警告：防砸車", content: "在舊金山市區、各大景點停車時，車內「絕對不可」留下任何物品（包含零錢、充電線、太陽眼鏡、外套、空包包）。只要有東西，就有被砸車窗的風險。行李請務必先放回住宿處。" },
+        { title: "👕 洋蔥式穿搭 (Layering)", content: "加州日夜溫差極大（一天內可體驗四季）。建議穿法：短袖/薄長袖 + 保暖中層(刷毛或毛衣) + 防風外套。小孩推車記得帶防風罩或小毯子。" },
+        { title: "💵 小費文化 (Tipping)", content: "餐廳內用通常需支付 18% - 22% 的小費。速食店（如 In-N-Out）或外帶則不強制給小費。結帳時請留意帳單是否已包含「Gratuity」。" },
+        { title: "🧴 防曬與保濕", content: "加州氣候極度乾燥，陽光強烈。無論大人小孩，防曬乳、護唇膏、身體乳液與太陽眼鏡是每日必備。請隨時補充水分。" }
+      ],
+      food: [
+        { name: "In-N-Out Burger", desc: "美西無人不知的經典漢堡！必點隱藏菜單「Animal Style」漢堡與薯條。", tag: "平價必吃", mapUrl: "https://www.google.com/maps/search/?api=1&query=In-N-Out+Burger" },
+        { name: "Boudin Bakery", desc: "舊金山漁人碼頭名物：酸麵包蛤蜊濃湯 (Clam Chowder in Sourdough Bread Bowl)。", tag: "舊金山經典", mapUrl: "https://www.google.com/maps/search/?api=1&query=Boudin+Bakery+San+Francisco" },
+        { name: "Super Duper Burgers", desc: "被譽為舊金山在地最強的高級速食漢堡，蒜香薯條 (Garlic Fries) 非常推薦。", tag: "在地推薦", mapUrl: "https://www.google.com/maps/search/?api=1&query=Super+Duper+Burgers+San+Francisco" },
+        { name: "Blue Bottle / Peet's Coffee", desc: "藍瓶咖啡與 Peet's 皆發跡於舊金山灣區，是咖啡愛好者的朝聖地。", tag: "咖啡名店", mapUrl: "https://www.google.com/maps/search/?api=1&query=Blue+Bottle+Coffee+San+Francisco" },
+        { name: "Gott's Roadside", desc: "Napa Valley 必吃的戶外漢堡名店，搭配奶昔與大草皮，非常適合親子。", tag: "Napa必吃", mapUrl: "https://www.google.com/maps/search/?api=1&query=Gott's+Roadside+St+Helena" }
+      ],
+      shopping: [
+        { name: "San Francisco Premium Outlets (Livermore)", type: "outlet", desc: "【強烈建議排在 Day 8 優勝美地回程】北加州最大、品牌最齊的戶外 Outlet。包含 Gucci, Prada, Coach, Nike, Polo 等大牌，回 San Jose 必經之路。", mapUrl: "https://www.google.com/maps/search/?api=1&query=San+Francisco+Premium+Outlets+Livermore" },
+        { name: "Great Mall (Milpitas)", type: "outlet", desc: "【雨天或平時備案】距離 Peter 家 (San Jose) 非常近的室內大型 Outlet Mall，品牌偏向平價實用 (Coach, MK, 運動品牌等)。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Great+Mall+Milpitas" },
+        { name: "Trader Joe's", type: "supermarket", desc: "美國超受歡迎的平價質感超市。推薦購買：各式堅果、特色調味料(Everything but the Bagel)、保養品與環保袋(最佳伴手禮)。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Trader+Joe's" },
+        { name: "Ghirardelli Chocolate", type: "souvenir", desc: "舊金山百年巧克力品牌，有多種夾心口味。除了專賣店，在超市買通常更便宜！", mapUrl: "https://www.google.com/maps/search/?api=1&query=Ghirardelli+Square+San+Francisco" },
+        { name: "Apple & Google 總部周邊", type: "souvenir", desc: "Apple Park 訪客中心有販售獨家限定的 T-shirt 與馬克杯；Google 總部也有專屬紀念品店。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Apple+Park+Visitor+Center" }
+      ],
+      checklist: [
+        { category: "📄 重要證件 & 財務", items: ["護照 (確認效期大於半年)", "ESTA 旅遊許可影本", "台灣駕照 & 國際駕照", "信用卡 (確認海外回饋與預借現金密碼)", "少量美金現金 (小費/路邊攤用)", "行程表/預約單影本 (網路不穩時備用)"] },
+        { category: "👶 兒童 / 寶寶專屬用品", items: ["輕便好收折推車 & 防風雨罩", "Monkey blanket (安撫毯)", "足夠的尿布 & 濕紙巾", "寶寶常備藥品 (退燒/防蚊/腸胃藥)", "安撫玩具 & 飛機/車程零食", "兒童專用防曬乳液", "保溫水壺"] },
+        { category: "👕 衣物與穿搭 (洋蔥式穿法)", items: ["短袖 / 薄長袖上衣", "保暖中層 (刷毛上衣/輕羽絨)", "防風外套 (舊金山與山區必備)", "好走的運動鞋 / 健行鞋", "涼鞋 / 拖鞋 (太浩湖沙灘玩水用)", "遮陽帽 & 太陽眼鏡 (加州陽光極強)", "全家人的泳衣泳褲"] },
+        { category: "🏕️ 國家公園 & 太浩湖特備", items: ["Hiking poles (登山杖)", "Sea to summit mattress (防潮墊/野餐墊)", "強力防蚊液 (山林步道必備)", "高係數防曬乳 (SPF 50+)", "護唇膏 & 身體保濕乳液 (氣候極乾)", "保冷袋 (車上裝飲料水果用)"] },
+        { category: "🔌 電子與其他用品", items: ["手機 & 多條充電線", "大容量行動電源 (拍照很耗電)", "萬用轉接頭/擴充插座", "相機 / 記憶卡 / 備用電池", "平板或 Switch (機上娛樂)", "耳機", "個人常備藥品 / 暈車藥"] }
+      ]
+    };
+
+    const tripData = {
+      overview: {
+        title: "2026 舊金山與國家公園家庭旅",
+        dates: "2026/07/17 - 2026/08/02",
+        flights: [
+          { type: "去程", code: "EVA air BR018", time: "2026/7/17(五) 19:40 - 7/17(五) 16:30" },
+          { type: "Peter 回程", code: "晚班機", time: "2026/7/30(四) 晚上飛回台灣" },
+          { type: "家人 回程", code: "EVA air BR027", time: "2026/8/01(六) 01:00 - 8/02(日) 04:00" }
+        ],
+        accommodation: "Peter's home (11225 Canyon Dr, San Jose, CA 95127 美國) \n太浩湖 Airbnb (South Lake Tahoe)",
+      },
+      days: [
+        {
+          id: "day1",
+          date: "2026/7/17(五)",
+          title: "抵達加州",
+          image: "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?auto=format&fit=crop&w=1200&q=80",
+          events: [
+            { time: "下午/晚間", title: "In-N-Out Burger - San Carlos > Costco 採買", type: "shopping", desc: "美西必吃經典漢堡，抵達後的第一餐。吃飽後前往鄰近的 Costco 採買這幾天的民生用品。", location: "In-N-Out: 445 Industrial Rd, San Carlos, CA 94070", notes: "特點：這間分店緊鄰 US-101 公路，是路程中最不需要大幅繞路的一站。", mapUrl: "https://www.google.com/maps/search/?api=1&query=In-N-Out+Burger+San+Carlos" }
+          ]
+        },
+        {
+          id: "day2",
+          date: "2026/7/18(六)",
+          title: "舊金山市區經典(一)",
+          image: "https://images.unsplash.com/photo-1521483756775-c37ce5fb5fbc?auto=format&fit=crop&w=1200&q=80&query=san+francisco+pier+39",
+          events: [
+            { time: "07:00出門", title: "Millbrae 車站停車", type: "car", desc: "提早出門。建議將車輛停在 Millbrae 車站，相較於舊金山市中心碼頭區，這裡停車的安全與隱私許多。接著轉乘大眾運輸進入市區。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Millbrae+Station" },
+            { time: "上午", title: "渡輪大廈 Ferry Building + 農夫市集", type: "sight", desc: "逛逛週末熱鬧的農夫市集，品嘗在地美食與小吃。\n舊金山參考遊記：https://calasf.blogspot.com/2007/05/san-francisco8.html?_sm_au_=iHV40J5q7WkR5pr6GFkWJKQJNCTvG", mapUrl: "https://www.google.com/maps/search/?api=1&query=Ferry+Building+San+Francisco" },
+            { time: "中午", title: "漁人碼頭 & Pier 39 & 45號碼頭", type: "sight", desc: "看海獅、吃酸麵包蛤蜊湯。接著散步去 45 號碼頭，沿途路過世界排名前五的冰淇淋品牌「Ben & Jerry’s Ice Cream」生意依舊很好，非常推薦！", mapUrl: "https://www.google.com/maps/search/?api=1&query=Pier+39+San+Francisco" },
+            { time: "下午", title: "Union Square 聯合廣場", type: "sight", desc: "市中心熱鬧商圈購物與散步。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Union+Square+San+Francisco" }
+          ]
+        },
+        {
+          id: "day3",
+          date: "2026/7/19(日)",
+          title: "Napa Valley 微醺之旅",
+          image: "https://images.unsplash.com/photo-1560493676-04071c5f467b?auto=format&fit=crop&w=1200&q=80&query=napa+valley",
+          events: [
+            { time: "11:15 - 13:00", title: "Castello di Amorosa 城堡酒莊", type: "sight", notes: "【需事先預約】剛抵達時大家精神最好，直接預約早上的場次去城堡探險、拍家庭照。大人品酒，大孩子喝葡萄汁。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Castello+di+Amorosa" },
+            { time: "13:15 - 14:30", title: "午餐：Gott's Roadside (St. Helena 店)", type: "food", notes: "從城堡開車過去只要 5-10 分鐘。在戶外大草皮大口吃漢堡、喝奶昔，這時 2 歲孩子吃飽剛好可以在推車上或車上準備午睡。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Gott's+Roadside+St+Helena" },
+            { time: "14:45 - 16:00", title: "V.Sattui Winery", type: "coffee", notes: "副案/點心時間。享受酒莊氛圍。", mapUrl: "https://www.google.com/maps/search/?api=1&query=V.+Sattui+Winery" },
+            { time: "備用名單", title: "其他推薦點", type: "info", notes: "Stag’s Leap Wine Cellars (參訪者須滿21歲) / Grace's Table", mapUrl: "https://www.google.com/maps/search/?api=1&query=Stag's+Leap+Wine+Cellars" }
+          ]
+        },
+        {
+          id: "day4",
+          date: "2026/7/20(一)",
+          title: "舊金山市區經典(二)",
+          image: "https://images.unsplash.com/photo-1449034446853-66c86144b0ad?auto=format&fit=crop&w=1200&q=80&query=golden+gate+bridge",
+          events: [
+            { time: "行程 1", title: "亞拉摩公園 Alamo Square (六姊妹)", type: "sight", desc: "經典舊金山維多利亞式建築排屋。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Alamo+Square+San+Francisco" },
+            { time: "行程 2", title: "九曲花街 Lombard Street", type: "sight", desc: "從頂端往下走，欣賞世界上最彎曲的街道。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Lombard+Street+San+Francisco" },
+            { time: "行程 3", title: "叮叮車體驗 Cable Car", type: "transit", desc: "搭乘舊金山百年歷史的路面纜車。", mapUrl: "https://www.google.com/maps/search/?api=1&query=San+Francisco+Cable+Car" },
+            { time: "行程 4", title: "藝術宮 Palace of Fine Arts", type: "camera", desc: "絕美羅馬式圓頂建築，拍照聖地。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Palace+of+Fine+Arts+San+Francisco" },
+            { time: "行程 5", title: "金門大橋 Golden Gate Bridge", type: "sight", desc: "熱血健走/騎車。 Welcome Center 可以買紀念品。", notes: "可搭乘金門灣觀光遊船，穿過舊金山金門大橋，近距離欣賞他壯觀的樣貌。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Golden+Gate+Bridge+Welcome+Center" },
+            { time: "行程 6", title: "金門公園 Golden Gate Park", type: "sight", desc: "加州科學院 / 青年探索。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Golden+Gate+Park" }
+          ]
+        },
+        {
+          id: "day5",
+          date: "2026/7/21(二)",
+          title: "柏克萊與MLB",
+          image: "https://images.unsplash.com/photo-1543335553-61ce4f5ed72f?auto=format&fit=crop&w=1200&q=80&query=uc+berkeley",
+          events: [
+            { time: "09:30 - 11:00", title: "UC Berkeley Campus Walking Tour", type: "ticket", desc: "加州大學柏克萊分校校園官方導覽。\n• 預約人：Barry Yeh (確認碼：435838)\n• Email：ypypuee1@gmail.com\n• Phone：+886939322382\n• 導覽網址：https://visit.berkeley.edu/campus-tours/free-guided-walking-tours", location: "集合：Koret Visitor Center (Goldman Plaza, Memorial Stadium Gate 2)\n結束：Sproul Plaza 附近 (步行約10-15分鐘)\n停車：The Stadium Parking Garage is adjacent to Memorial Stadium at 2175 Gayley Road, Berkeley, CA. (2175 Piedmont Avenue also works as the road changes names here)", mapUrl: "https://maps.app.goo.gl/CdWkMSp3HubRrKJE6" },
+            { time: "中午", title: "美食巡禮", type: "coffee", desc: "朝聖周邊名店：Blue Bottle / Chez Panisse / Peet's Coffee 的創始店。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Chez+Panisse+Berkeley" },
+            { time: "下午/晚間", title: "Oracle Park MLB 棒球賽", type: "camera", desc: "感受大聯盟主場熱血氣氛。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Oracle+Park+San+Francisco" }
+          ]
+        },
+        {
+          id: "day6",
+          date: "2026/7/22(三)",
+          title: "優勝美地初探",
+          image: "https://images.unsplash.com/photo-1526435946115-46797b5e4073?auto=format&fit=crop&w=1200&q=80&query=yosemite+tunnel+view",
+          events: [
+            { time: "交通", title: "前往 Yosemite", type: "car", desc: "去程走 CA-120 (Big Oak Flat)，回程走 CA-140 (Arch Rock)。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Yosemite+National+Park" },
+            { time: "景點 1", title: "Tunnel View 隧道觀景點", type: "camera", desc: "進入山谷前必停的明信片經典視角，一眼望盡酋長岩 (El Capitan)、半圓丘 (Half Dome) 與新娘面紗瀑布 (Bridalveil Fall)。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Tunnel+View+Yosemite" },
+            { time: "景點 2", title: "New Bridalveil Fall Trail", type: "sight", desc: "走一小段輕鬆的步道，近距離感受新娘面紗瀑布的震撼。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Bridalveil+Fall+Yosemite" }
+          ]
+        },
+        {
+          id: "day7",
+          date: "2026/7/23(四)",
+          title: "優勝美地深度健行",
+          image: "https://images.unsplash.com/photo-1426604966848-d7adac402bff?auto=format&fit=crop&w=1200&q=80&query=yosemite+national+park",
+          events: [
+            { time: "上午", title: "Mariposa Grove of Giant Sequoias", type: "tree", desc: "美利波沙巨木林。位於公園南口，擁有超過500棵巨大的成熟巨紅杉。", notes: "建議早上先來此健行，漫步於數千年歷史的古老巨木群中，吸收芬多精（建議走 Grizzly Giant Loop Trail，約 1.5 - 2 小時）。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Mariposa+Grove+Yosemite" },
+            { time: "下午 1", title: "Glacier Point Road 沿線 & Sentinel Dome", type: "mountain", desc: "沿著 Glacier Point Road 一路上行。強烈推薦在 Sentinel Dome / Taft Point 登山口停靠，走一段來回約 2.2 英里的 Sentinel Dome 步道。", notes: "登上這顆巨大圓形花崗岩頂端，可以享受 360 度俯瞰整個優勝美地全景的極致視野。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Sentinel+Dome+Trailhead" },
+            { time: "下午 2", title: "Glacier Point 冰川點觀景台", type: "camera", desc: "居高臨下俯瞰高低落差達 3,200 英尺的優勝美地山谷與正對面的半圓丘。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Glacier+Point+Yosemite" }
+          ]
+        },
+        {
+          id: "day8",
+          date: "2026/7/24(五)",
+          title: "大採購 (Livermore Outlet)",
+          image: "https://images.unsplash.com/photo-1555529733-0e67056058bb?auto=format&fit=crop&w=1200&q=80&query=outlet+shopping",
+          events: [
+            { time: "全天", title: "Yosemite > San Francisco Premium Outlets", type: "shopping", desc: "告別國家公園，回程順路前往位於 Livermore 的 San Francisco Premium Outlets 進行大採購。這是北加州最大、品牌最齊全的室外 Outlet，剛好在返回 SJ 的必經路線上！", location: "2774 Livermore Outlets Dr, Livermore, CA 94551", notes: "建議先在官網註冊 VIP 會員獲取 Coupon Book。下午氣溫較高，注意防曬並隨時補充水分。", mapUrl: "https://www.google.com/maps/search/?api=1&query=San+Francisco+Premium+Outlets+Livermore" }
+          ]
+        },
+        {
+          id: "day9",
+          date: "2026/7/25(六)",
+          title: "週末休息/自由時間",
+          image: "https://images.unsplash.com/photo-1540304834954-2c70034a3af8?auto=format&fit=crop&w=1200&q=80&query=california+home",
+          events: [
+            { time: "全天", title: "自由行程安排", type: "home", desc: "整理行囊，享受悠閒家庭時光。", mapUrl: "https://www.google.com/maps/search/?api=1&query=San+Jose+CA" }
+          ]
+        },
+        {
+          id: "day10",
+          date: "2026/7/26(日)",
+          title: "Peter 妹妹生日",
+          image: "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?auto=format&fit=crop&w=1200&q=80&query=birthday+party",
+          events: [
+            { time: "全天", title: "Peter 妹妹生日派對", type: "food", desc: "全家齊聚一堂，為妹妹慶祝生日，享受歡樂的派對時光！", mapUrl: "https://www.google.com/maps/search/?api=1&query=San+Jose+CA" }
+          ]
+        },
+        {
+          id: "day11",
+          date: "2026/7/27(一)",
+          title: "太浩湖 Lake Tahoe (Day 1)",
+          image: "https://images.unsplash.com/photo-1518116503884-2131b7941ab2?auto=format&fit=crop&w=1200&q=80&query=lake+tahoe",
+          events: [
+            { time: "上午", title: "從 SJ 出發前往 Lake Tahoe", type: "car", desc: "車程約 3.5 小時。抵達後可提前出發安插一個輕鬆行程，例如：\n• Heavenly Gondola (搭乘高空纜車賞湖景)\n• Railroad scene (鐵道風景探索)", mapUrl: "https://www.google.com/maps/search/?api=1&query=Heavenly+Gondola+Lake+Tahoe" },
+            { time: "16:00", title: "Airbnb Check-in", type: "home", location: "764 Sonoma Ave, South Lake Tahoe, CA 96150", notes: "預訂編號: HM3DKP2CRS。總花費: $1282.46 (含稅，2晚)。退房為 7/29 11:00 前。\n住宿連結: https://shorturl.at/0x7HJ", mapUrl: "https://www.google.com/maps/search/?api=1&query=764+Sonoma+Ave,+South+Lake+Tahoe,+CA+96150" },
+            { time: "18:00", title: "晚餐", type: "food", desc: "安頓好後享用晚餐，儲備明日玩水體力。", mapUrl: "https://www.google.com/maps/search/?api=1&query=South+Lake+Tahoe+Restaurants" }
+          ]
+        },
+        {
+          id: "day12",
+          date: "2026/7/28(二)",
+          title: "太浩湖 Lake Tahoe (Day 2)",
+          image: "https://images.unsplash.com/photo-1506558485458-eb57d97e411b?auto=format&fit=crop&w=1200&q=80&query=lake+tahoe+emerald+bay",
+          events: [
+            { time: "Morning", title: "Hiking 家庭步道健行", type: "mountain", desc: "推薦1：Taylor Creek Visitor Center (平坦、推車友善 0.5 mile，有水下觀景室看魚，幼童最愛)。\n推薦2：Eagle Falls Trailhead (拍攝 Emerald Bay 經典美景，短暫爬坡適合青少年)。\n推薦3：Tallac Historic Site (平坦好走，可結合騎車)。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Taylor+Creek+Visitor+Center" },
+            { time: "Noon/Afternoon", title: "Kayak / SUP + Beach play 沙灘水上活動", type: "anchor", desc: "【Pope Beach】首選！淺灘適合 3 歲幼兒安全玩水，離住處不到 10 分鐘。青少年可在附近租獨木舟或 SUP (立槳)。\n【Baldwin Beach】人少風景美，最靠近 Emerald Bay。青少年可挑戰划船 2 英里進入海灣，幼童與長輩在白沙灘拍照休息。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Pope+Beach+Lake+Tahoe" },
+            { time: "Late Afternoon", title: "Southshore Biking 南岸單車遊", type: "sight", desc: "傍晚氣溫涼爽時，可安排在太浩湖南岸騎乘自行車 (Southshore biking)，享受湖畔微風。", mapUrl: "https://www.google.com/maps/search/?api=1&query=South+Lake+Tahoe+Bike+Path" }
+          ]
+        },
+        {
+          id: "day13",
+          date: "2026/7/29(三)",
+          title: "太浩湖 Lake Tahoe (Day 3)",
+          image: "https://images.unsplash.com/photo-1626081498188-72b22030d9cb?auto=format&fit=crop&w=1200&q=80&query=lake+tahoe+boulders",
+          events: [
+            { time: "Morning", title: "Sand Harbor State Park", type: "camera", desc: "經典太浩湖清澈水質與巨石景觀，非常適合家庭，有洗手間與咖啡廳。", notes: "警告：週末/旺季早上 8:00 停車場就會客滿，需提早確認是否需要預約 (Day-use reservation)。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Sand+Harbor+State+Park" },
+            { time: "退房", title: "11:00 AM 前 Check-out", type: "home", desc: "整理行李準備離開美麗的太浩湖。", mapUrl: "https://www.google.com/maps/search/?api=1&query=764+Sonoma+Ave,+South+Lake+Tahoe,+CA+96150" },
+            { time: "提醒", title: "戶外打包清單確認", type: "backpack", notes: "• Sea to summit mattress (床墊)\n• Monkey blanket (安撫毯)\n• Hiking poles (登山杖)" }
+          ]
+        },
+        {
+          id: "day14",
+          date: "2026/7/30(四)",
+          title: "史丹佛導覽與 Peter 送機",
+          image: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80&query=stanford+university",
+          events: [
+            { time: "09:30 - 11:30", title: "史丹佛大學漫步", type: "sight", desc: "早上天氣最舒服、體力最好，先逛校園、逛書店。\n參考遊記：https://watermelon30.pixnet.net/blog/posts/15258791964", notes: "【貼心提醒】紀念教會後方有廁所，是校園內少數的廁所，帶小孩務必筆記！", mapUrl: "https://www.google.com/maps/search/?api=1&query=Stanford+Memorial+Church" },
+            { time: "12:00", title: "Palo Alto 市區用餐", type: "food", desc: "前往鄰近的 Palo Alto 市區享用午餐。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Downtown+Palo+Alto+Restaurants" },
+            { time: "13:30 - 14:15", title: "Googleplex 拍照打卡", type: "camera", desc: "趁 2 歲寶寶在推車或車上睡覺時，開車前往 Googleplex。這時候大孩子精神可能有點下沉，進去園區拍個地標照、看看鮮豔的 Google 腳踏車，快閃 45 分鐘內搞定。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Googleplex+Mountain+View" },
+            { time: "14:30 - 16:00", title: "Apple Park Visitor Center", type: "sight", desc: "參訪蘋果總部訪客中心 (Apple Park Visitor Center)。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Apple+Park+Visitor+Center" },
+            { time: "14:15 PM (官方預約)", title: "Discover Stanford Campus Visit", type: "ticket", desc: "Admission Information Session & Prospective Undergraduate Student Tour (若參加則替換下午行程)。", location: "報到：Stanford Visitor Center (295 Galvez St)\n停車：Lot L-95 Track Lot (269 Galvez St)", notes: "預約包含 4 人 (Ryan + 3 guests)。\n• 電話：1 (650) 723-2560 / Email：visitorinfo@stanford.edu\n• 若有呼吸道症狀強烈建議戴口罩。", mapUrl: "https://www.google.com/maps/search/?api=1&query=Stanford+Visitor+Center+295+Galvez+St" },
+            { time: "晚間", title: "Peter 返台送機", type: "plane", desc: "Peter 於晚上搭機飛回台灣，結束豐富的旅程。", mapUrl: "https://www.google.com/maps/search/?api=1&query=San+Francisco+International+Airport" }
+          ]
+        },
+        {
+          id: "day15",
+          date: "2026/7/31(五)",
+          title: "打包與採買",
+          image: "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1200&q=80&query=shopping+bags",
+          events: [
+            { time: "全天", title: "自由行程 / 準備回程", type: "home", desc: "最後一天的市區採買、伴手禮準備或在家休息。", mapUrl: "https://www.google.com/maps/search/?api=1&query=San+Jose+CA" }
+          ]
+        },
+        {
+          id: "day16",
+          date: "2026/8/01(六) - 8/02(日)",
+          title: "滿載而歸",
+          image: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&q=80&query=airplane+window",
+          events: [
+            { time: "01:00", title: "搭機返台", type: "plane", desc: "家人搭乘 EVA air BR027 回程班機，平安回家。", mapUrl: "https://www.google.com/maps/search/?api=1&query=San+Francisco+International+Airport" }
+          ]
+        }
+      ]
+    };
+
+    const getEventIcon = (type) => {
+      const baseClass = "text-xl";
+      switch (type) {
+        case 'food': return <i className={`fa-solid fa-utensils text-orange-500 ${baseClass}`}></i>;
+        case 'sight': return <i className={`fa-solid fa-location-dot text-blue-500 ${baseClass}`}></i>;
+        case 'coffee': return <i className={`fa-solid fa-mug-hot text-amber-700 ${baseClass}`}></i>;
+        case 'camera': return <i className={`fa-solid fa-camera text-purple-500 ${baseClass}`}></i>;
+        case 'transit': return <i className={`fa-solid fa-train text-teal-600 ${baseClass}`}></i>;
+        case 'car': return <i className={`fa-solid fa-car text-gray-600 ${baseClass}`}></i>;
+        case 'plane': return <i className={`fa-solid fa-plane text-indigo-500 ${baseClass}`}></i>;
+        case 'home': return <i className={`fa-solid fa-house text-green-600 ${baseClass}`}></i>;
+        case 'tree': return <i className={`fa-solid fa-tree text-emerald-600 ${baseClass}`}></i>;
+        case 'mountain': return <i className={`fa-solid fa-mountain text-slate-700 ${baseClass}`}></i>;
+        case 'ticket': return <i className={`fa-solid fa-ticket text-red-500 ${baseClass}`}></i>;
+        case 'anchor': return <i className={`fa-solid fa-anchor text-cyan-600 ${baseClass}`}></i>;
+        case 'backpack': return <i className={`fa-solid fa-suitcase-rolling text-rose-500 ${baseClass}`}></i>;
+        case 'shopping': return <i className={`fa-solid fa-bag-shopping text-pink-500 ${baseClass}`}></i>;
+        default: return <i className={`fa-regular fa-clock text-gray-400 ${baseClass}`}></i>;
+      }
+    };
+
+    const renderTextWithLinks = (text) => {
+      if (typeof text !== 'string') return text;
+      const urlRegex = /(https?:\/\/[^\s]+|[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4})/g;
+      const parts = text.split(urlRegex);
+      return parts.map((part, i) => {
+        if (part.match(/^https?:\/\//)) {
+          return (
+            <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:text-indigo-800 underline break-all font-medium inline-flex items-center gap-1 mx-1">
+              {part} <i className="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+          );
+        } else if (part.match(/^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/)) {
+          return <a key={i} href={`mailto:${part}`} className="text-indigo-600 hover:text-indigo-800 underline break-all font-medium mx-1">{part}</a>;
+        }
+        return part;
+      });
+    };
+
+    const Overview = ({ onNavigate }) => (
+      <div className="space-y-8 animate-[fadeIn_0.5s_ease-out]">
+        <div className="relative rounded-3xl overflow-hidden h-64 md:h-80 shadow-xl">
+          <img src="https://images.unsplash.com/photo-1501594907352-04cda38ebc29?auto=format&fit=crop&w=1200&q=80&query=golden+gate+bridge" alt="San Francisco" className="absolute inset-0 w-full h-full object-cover"/>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+          <div className="absolute bottom-0 left-0 p-6 md:p-10 text-white">
+            <span className="inline-block px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-sm mb-3 font-medium">{tripData.overview.dates}</span>
+            <h1 className="text-3xl md:text-5xl font-bold mb-2">{tripData.overview.title}</h1>
+            <p className="text-white/90 flex items-center"><i className="fa-solid fa-location-dot w-4 h-4 mr-2"></i>舊金山 • 優勝美地 • 太浩湖</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-start space-x-4 hover:shadow-md transition-shadow">
+            <div className="p-3 bg-indigo-50 text-indigo-600 rounded-xl shrink-0"><i className="fa-solid fa-plane text-2xl"></i></div>
+            <div>
+              <h3 className="font-bold text-gray-800 text-lg mb-3">航班資訊</h3>
+              {tripData.overview.flights.map((flight, idx) => (
+                <div key={idx} className="text-sm text-gray-600 mb-2 border-l-2 border-indigo-200 pl-3">
+                  <span className="font-semibold text-indigo-700">{flight.type}</span> <span className="mx-2 text-gray-400">|</span> {flight.code} <br/>
+                  <span className="text-xs text-gray-500 mt-1 inline-block">{flight.time}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-start space-x-4 hover:shadow-md transition-shadow">
+            <div className="p-3 bg-green-50 text-green-600 rounded-xl shrink-0"><i className="fa-solid fa-house text-2xl"></i></div>
+            <div>
+              <h3 className="font-bold text-gray-800 text-lg mb-3">住宿據點</h3>
+              <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line border-l-2 border-green-200 pl-3">{tripData.overview.accommodation}</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center"><i className="fa-solid fa-calendar-days text-indigo-500 mr-2 text-2xl"></i>每日行程速覽</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {tripData.days.map((day) => (
+              <button key={day.id} onClick={() => onNavigate(day.id)} className="group text-left bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-gray-100 transition-all flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-semibold text-indigo-500 mb-1">{day.date}</p>
+                  <h4 className="font-bold text-gray-800 group-hover:text-indigo-600 transition-colors">{day.title}</h4>
+                </div>
+                <i className="fa-solid fa-chevron-right text-gray-300 group-hover:text-indigo-500 transition-transform group-hover:translate-x-1"></i>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+
+    const WeatherTipsView = () => (
+      <div className="space-y-8 animate-[fadeIn_0.5s_ease-out] pb-20">
+        <div className="bg-gradient-to-r from-cyan-500 to-blue-600 rounded-3xl p-8 text-white shadow-md">
+          <div className="flex items-center space-x-3 mb-2">
+            <i className="fa-solid fa-sun text-yellow-300 text-3xl"></i><h2 className="text-3xl font-bold">天氣與注意事項</h2>
+          </div>
+          <p className="text-blue-100 mt-2">7月加州天氣指南與旅遊安全必備常識</p>
+        </div>
+        <div>
+          <h3 className="text-2xl font-bold text-gray-800 mb-6 flex items-center"><i className="fa-solid fa-temperature-half text-orange-500 mr-2 text-2xl"></i>7月當地天氣概況</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {guideData.weather.map((w, idx) => (
+              <div key={idx} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <h4 className="font-bold text-lg text-gray-800 mb-1">{w.area}</h4>
+                <p className="text-xl font-black text-indigo-600 mb-3">{w.temp}</p>
+                <p className="text-sm text-gray-600 leading-relaxed">{w.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div>
+          <h3 className="text-2xl font-bold text-gray-800 mb-6 mt-10 flex items-center"><i className="fa-solid fa-triangle-exclamation text-red-500 mr-2 text-2xl"></i>旅遊重要須知</h3>
+          <div className="space-y-4">
+            {guideData.tips.map((tip, idx) => (
+              <div key={idx} className={`bg-white p-6 rounded-2xl shadow-sm border ${idx === 0 ? 'border-red-200 bg-red-50/30' : 'border-gray-100'}`}>
+                <h4 className={`font-bold text-lg mb-2 ${idx === 0 ? 'text-red-600' : 'text-gray-800'}`}>{tip.title}</h4>
+                <p className="text-gray-600 leading-relaxed">{tip.content}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+
+    const FoodShoppingView = () => (
+      <div className="space-y-8 animate-[fadeIn_0.5s_ease-out] pb-20">
+        <div className="bg-gradient-to-r from-rose-400 to-pink-600 rounded-3xl p-8 text-white shadow-md">
+          <div className="flex items-center space-x-3 mb-2">
+            <i className="fa-solid fa-bag-shopping text-pink-100 text-3xl"></i><h2 className="text-3xl font-bold">美食與購物指南</h2>
+          </div>
+          <p className="text-pink-100 mt-2">在地必吃名店、伴手禮與 Outlet 攻略</p>
+        </div>
+        <div>
+          <h3 className="text-2xl font-bold text-gray-800 mb-6 flex items-center"><i className="fa-solid fa-utensils text-orange-500 mr-2 text-2xl"></i>必吃美食推薦</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {guideData.food.map((f, idx) => (
+              <div key={idx} className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between hover:shadow-md transition-shadow">
+                <div>
+                  <div className="flex justify-between items-start mb-2">
+                    <h4 className="font-bold text-lg text-gray-800">
+                      {f.mapUrl ? <a href={f.mapUrl} target="_blank" rel="noopener noreferrer" className="hover:text-indigo-600 hover:underline inline-flex items-center gap-1">{f.name} <i className="fa-solid fa-arrow-up-right-from-square text-sm text-indigo-400"></i></a> : f.name}
+                    </h4>
+                    <span className="text-xs font-semibold bg-orange-100 text-orange-700 px-2 py-1 rounded-full">{f.tag}</span>
+                  </div>
+                  <p className="text-sm text-gray-600 leading-relaxed">{f.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div>
+          <h3 className="text-2xl font-bold text-gray-800 mb-6 mt-10 flex items-center"><i className="fa-solid fa-gift text-pink-500 mr-2 text-2xl"></i>必買清單與 Outlet</h3>
+          <div className="space-y-4">
+            {guideData.shopping.map((s, idx) => (
+              <div key={idx} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-start space-x-4 hover:shadow-md transition-shadow">
+                <div className={`p-3 rounded-xl shrink-0 ${s.type === 'outlet' ? 'bg-pink-50 text-pink-600' : 'bg-indigo-50 text-indigo-600'}`}>
+                  {s.type === 'outlet' ? <i className="fa-solid fa-bag-shopping text-2xl"></i> : <i className="fa-solid fa-heart text-2xl"></i>}
+                </div>
+                <div>
+                  <h4 className="font-bold text-lg text-gray-800 mb-1">
+                    {s.mapUrl ? <a href={s.mapUrl} target="_blank" rel="noopener noreferrer" className="hover:text-indigo-600 hover:underline inline-flex items-center gap-1">{s.name} <i className="fa-solid fa-arrow-up-right-from-square text-sm text-indigo-400"></i></a> : s.name}
+                  </h4>
+                  <p className="text-sm text-gray-600 leading-relaxed">{s.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+
+    const ChecklistView = () => {
+      const [checkedItems, setCheckedItems] = useState({});
+      const toggleCheck = (cIdx, iIdx) => {
+        const key = `${cIdx}-${iIdx}`;
+        setCheckedItems(prev => ({ ...prev, [key]: !prev[key] }));
+      };
+      return (
+        <div className="space-y-8 animate-[fadeIn_0.5s_ease-out] pb-20">
+          <div className="bg-gradient-to-r from-emerald-400 to-teal-600 rounded-3xl p-8 text-white shadow-md">
+            <div className="flex items-center space-x-3 mb-2">
+              <i className="fa-solid fa-square-check text-emerald-100 text-3xl"></i><h2 className="text-3xl font-bold">打包檢查清單</h2>
+            </div>
+            <p className="text-teal-50 mt-2">點擊項目可打勾確認，確保出發前萬無一失！</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {guideData.checklist.map((category, cIdx) => (
+              <div key={cIdx} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div className="bg-gray-50 px-5 py-4 border-b border-gray-100"><h3 className="font-bold text-lg text-gray-800">{category.category}</h3></div>
+                <div className="p-3">
+                  {category.items.map((item, iIdx) => {
+                    const isChecked = checkedItems[`${cIdx}-${iIdx}`];
+                    return (
+                      <label key={iIdx} className="flex items-start space-x-3 p-3 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors">
+                        <div className="mt-0.5 relative flex items-center justify-center shrink-0">
+                          <input type="checkbox" className="w-5 h-5 border-2 border-gray-300 rounded accent-teal-500 cursor-pointer" checked={!!isChecked} onChange={() => toggleCheck(cIdx, iIdx)}/>
+                        </div>
+                        <span className={`text-base leading-relaxed select-none ${isChecked ? 'text-gray-400 line-through' : 'text-gray-700'}`}>{item}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    };
+
+    const DayView = ({ dayData }) => (
+      <div className="animate-[fadeIn_0.5s_ease-out] pb-20">
+        {dayData.image ? (
+          <div className="relative h-48 md:h-64 rounded-3xl overflow-hidden mb-8 shadow-md">
+            <img src={dayData.image} alt={dayData.title} className="absolute inset-0 w-full h-full object-cover" />
+            <div className="absolute inset-0 bg-black/40"></div>
+            <div className="absolute bottom-0 left-0 p-6 text-white">
+              <p className="text-sm font-medium mb-1 drop-shadow-md text-indigo-100">{dayData.date}</p>
+              <h2 className="text-3xl font-bold drop-shadow-md">{dayData.title}</h2>
+            </div>
+          </div>
+        ) : (
+          <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-3xl p-6 md:p-8 mb-8 text-white shadow-md">
+            <p className="text-indigo-100 mb-1">{dayData.date}</p>
+            <h2 className="text-3xl font-bold">{dayData.title}</h2>
+          </div>
+        )}
+        <div className="max-w-3xl mx-auto pl-4 md:pl-0">
+          <div className="relative border-l-2 border-indigo-100 ml-3 md:ml-6 space-y-8 pb-8">
+            {dayData.events.map((evt, idx) => (
+              <div key={idx} className="relative pl-8 md:pl-10">
+                <div className="absolute -left-[21px] top-1 bg-white p-2 rounded-full border-2 border-indigo-100 shadow-sm z-10">
+                  {getEventIcon(evt.type)}
+                </div>
+                <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                  <span className="inline-block px-2 py-1 bg-indigo-50 text-indigo-700 rounded text-xs font-semibold mb-2">{evt.time}</span>
+                  <h3 className="text-xl font-bold text-gray-800 mb-2">
+                    {evt.mapUrl ? <a href={evt.mapUrl} target="_blank" rel="noopener noreferrer" className="hover:text-indigo-600 hover:underline inline-flex items-center gap-1">{evt.title} <i className="fa-solid fa-arrow-up-right-from-square text-sm text-indigo-400"></i></a> : evt.title}
+                  </h3>
+                  {evt.desc && <p className="text-gray-600 mb-3 text-sm md:text-base leading-relaxed whitespace-pre-line">{renderTextWithLinks(evt.desc)}</p>}
+                  {evt.location && <div className="flex items-start mt-3 bg-gray-50 p-3 rounded-lg text-sm text-gray-600 border border-gray-100"><i className="fa-solid fa-location-dot mt-1 mr-2 text-indigo-400 shrink-0"></i><span className="whitespace-pre-line leading-relaxed">{renderTextWithLinks(evt.location)}</span></div>}
+                  {evt.notes && <div className="flex items-start mt-3 bg-amber-50 p-3 rounded-lg text-sm text-amber-800 border border-amber-100"><i className="fa-solid fa-circle-info mt-1 mr-2 text-amber-500 shrink-0"></i><span className="whitespace-pre-line leading-relaxed">{renderTextWithLinks(evt.notes)}</span></div>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+
+    const App = () => {
+      const [activeTab, setActiveTab] = useState('overview');
+      const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+      useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, [activeTab]);
+      const handleNavClick = (id) => { setActiveTab(id); setIsMobileMenuOpen(false); };
+      const activeDayData = tripData.days.find(d => d.id === activeTab);
+
+      return (
+        <div className="min-h-screen flex">
+          <aside className="hidden md:flex flex-col w-64 lg:w-72 fixed inset-y-0 left-0 bg-white border-r border-gray-200 z-10 shadow-sm overflow-y-auto">
+            <div className="p-6">
+              <div className="flex items-center space-x-3 mb-8 cursor-pointer" onClick={() => handleNavClick('overview')}>
+                <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg shrink-0"><i className="fa-solid fa-map text-xl"></i></div>
+                <h1 className="font-bold text-xl leading-tight text-gray-800">SF & Nature<br/><span className="text-sm text-gray-500 font-normal">Trip 2026</span></h1>
+              </div>
+              <nav className="space-y-1 pb-6">
+                <button onClick={() => handleNavClick('overview')} className={`w-full text-left px-4 py-3 rounded-xl transition-all flex items-center mb-2 ${activeTab === 'overview' ? 'bg-indigo-50 text-indigo-700 font-bold shadow-sm' : 'text-gray-600 hover:bg-gray-50'}`}>
+                  <i className="fa-regular fa-compass w-5 text-center mr-3 text-lg"></i>行程總覽
+                </button>
+                <div className="pt-4 pb-2"><p className="px-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Travel Guide</p></div>
+                <button onClick={() => handleNavClick('checklist')} className={`w-full text-left px-4 py-3 rounded-xl transition-all flex items-center mb-1 ${activeTab === 'checklist' ? 'bg-teal-50 text-teal-700 font-bold shadow-sm' : 'text-gray-600 hover:bg-gray-50'}`}>
+                  <i className="fa-solid fa-square-check w-5 text-center mr-3 text-teal-500 text-lg"></i>打包檢查清單
+                </button>
+                <button onClick={() => handleNavClick('weather_tips')} className={`w-full text-left px-4 py-3 rounded-xl transition-all flex items-center mb-1 ${activeTab === 'weather_tips' ? 'bg-blue-50 text-blue-700 font-bold shadow-sm' : 'text-gray-600 hover:bg-gray-50'}`}>
+                  <i className="fa-solid fa-sun w-5 text-center mr-3 text-blue-500 text-lg"></i>天氣與注意事項
+                </button>
+                <button onClick={() => handleNavClick('food_shopping')} className={`w-full text-left px-4 py-3 rounded-xl transition-all flex items-center mb-4 ${activeTab === 'food_shopping' ? 'bg-pink-50 text-pink-700 font-bold shadow-sm' : 'text-gray-600 hover:bg-gray-50'}`}>
+                  <i className="fa-solid fa-bag-shopping w-5 text-center mr-3 text-pink-500 text-lg"></i>美食與購物指南
+                </button>
+                <div className="pt-2 pb-2 border-t border-gray-100"><p className="px-4 mt-2 text-xs font-bold text-gray-400 uppercase tracking-wider">Daily Schedule</p></div>
+                {tripData.days.map(day => (
+                  <button key={day.id} onClick={() => handleNavClick(day.id)} className={`w-full text-left px-4 py-2.5 rounded-xl transition-all text-sm flex items-center justify-between ${activeTab === day.id ? 'bg-indigo-50 text-indigo-700 font-bold border-r-4 border-indigo-600 shadow-sm' : 'text-gray-600 hover:bg-gray-50'}`}>
+                    <div className="truncate pr-2">
+                      <span className="block text-xs text-indigo-400/80 font-medium mb-0.5">{day.date.split('(')[0]}</span>
+                      <span className="truncate">{day.title}</span>
+                    </div>
+                  </button>
+                ))}
+              </nav>
+            </div>
+          </aside>
+
+          <header className="md:hidden fixed top-0 inset-x-0 h-16 bg-white/90 backdrop-blur-md border-b border-gray-200 z-30 flex items-center justify-between px-4 shadow-sm">
+            <div className="flex items-center space-x-2" onClick={() => handleNavClick('overview')}>
+              <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white"><i className="fa-solid fa-map text-sm"></i></div>
+              <span className="font-bold text-gray-800">Trip 2026</span>
+            </div>
+            <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="p-2 rounded-lg bg-gray-100 text-gray-600 focus:outline-none hover:bg-gray-200">
+              {isMobileMenuOpen ? <i className="fa-solid fa-xmark text-xl"></i> : <i className="fa-solid fa-bars text-xl"></i>}
+            </button>
+          </header>
+
+          {isMobileMenuOpen && (
+            <div className="md:hidden fixed inset-0 z-20 bg-black/40 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)}>
+              <div className="absolute right-0 top-16 bottom-0 w-64 bg-white shadow-xl overflow-y-auto animate-[slideIn_0.3s_ease-out]" onClick={e => e.stopPropagation()}>
+                <div className="p-4 space-y-1 pb-8">
+                  <button onClick={() => handleNavClick('overview')} className={`w-full text-left px-4 py-3 rounded-xl flex items-center ${activeTab === 'overview' ? 'bg-indigo-50 text-indigo-700 font-bold' : 'text-gray-600'}`}><i className="fa-regular fa-compass w-5 text-center mr-3"></i> 行程總覽</button>
+                  <button onClick={() => handleNavClick('checklist')} className={`w-full text-left px-4 py-3 rounded-xl flex items-center ${activeTab === 'checklist' ? 'bg-teal-50 text-teal-700 font-bold' : 'text-gray-600'}`}><i className="fa-solid fa-square-check w-5 text-center mr-3 text-teal-500"></i> 打包檢查清單</button>
+                  <button onClick={() => handleNavClick('weather_tips')} className={`w-full text-left px-4 py-3 rounded-xl flex items-center ${activeTab === 'weather_tips' ? 'bg-blue-50 text-blue-700 font-bold' : 'text-gray-600'}`}><i className="fa-solid fa-sun w-5 text-center mr-3 text-blue-500"></i> 天氣與注意事項</button>
+                  <button onClick={() => handleNavClick('food_shopping')} className={`w-full text-left px-4 py-3 rounded-xl flex items-center ${activeTab === 'food_shopping' ? 'bg-pink-50 text-pink-700 font-bold' : 'text-gray-600'}`}><i className="fa-solid fa-bag-shopping w-5 text-center mr-3 text-pink-500"></i> 美食與購物指南</button>
+                  <div className="my-2 border-t border-gray-100"></div>
+                  {tripData.days.map(day => (
+                    <button key={day.id} onClick={() => handleNavClick(day.id)} className={`w-full text-left px-4 py-3 rounded-xl text-sm border-l-4 transition-colors ${activeTab === day.id ? 'bg-indigo-50 text-indigo-700 font-bold border-indigo-600' : 'text-gray-600 border-transparent hover:bg-gray-50'}`}>
+                      <span className="text-xs text-indigo-400 block mb-0.5">{day.date}</span>{day.title}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          <main className="flex-1 md:ml-64 lg:ml-72 pt-20 md:pt-8 px-4 md:px-8 pb-12 w-full max-w-5xl mx-auto min-h-screen">
+            {activeTab === 'overview' ? <Overview onNavigate={handleNavClick} /> 
+            : activeTab === 'checklist' ? <ChecklistView />
+            : activeTab === 'weather_tips' ? <WeatherTipsView />
+            : activeTab === 'food_shopping' ? <FoodShoppingView />
+            : activeDayData ? <DayView dayData={activeDayData} />
+            : <div className="text-center text-gray-500 py-20">找不到該頁面</div>}
+          </main>
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+
+  <style>
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+  </style>
+</body>
+</html>
